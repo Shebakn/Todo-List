@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>قائمة المهام — To‑Do List</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#0b1220;
+      --accent:#06b6d4;
+      --success:#10b981;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --radius:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg) 0%, #071025 100%);
+      color:#e6eef6;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .container{
+      width:100%;
+      max-width:900px;
+      height: 100vh;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:28px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      backdrop-filter: blur(6px);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+      .hide{
+        display: none;
+      }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    header h1{font-size:20px;margin:0}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .input-row{
+      display:flex;
+      gap:10px;
+      margin-bottom:18px;
+      align-items:center;
+    }
+    .input-row input[type="text"]{
+      flex:1;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass);
+      color:inherit;
+      outline:none;
+      font-size:15px;
+    }
+    .input-row button{
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      background:linear-gradient(90deg,var(--accent), #0891b2);
+      color:#042029;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    .controls {
+      display:flex;
+      justify-content: space-between;
+      gap:8px;
+      align-items:center;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+    .controls button{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.04);
+      padding:8px 10px;
+      border-radius:8px;
+      cursor:pointer;
+      color:var(--muted);
+    }
+
+    ul.todo-list{
+      list-style:none;
+      padding:0;
+      margin:0;
+      display:grid;
+      gap:10px;
+    }
+
+    li.todo-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 16px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    li.todo-item:hover {
+      background: rgba(6, 182, 212, 0.1);
+      transform: translateY(-2px);
+    }
+
+    li.todo-item .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-weight: bold;
+      color: var(--success);
+      font-size: 16px;
+    }
+
+    li.todo-item .checkbox.checked::after {
+      content: '✔';
+    }
+
+    li.todo-item .text {
+      flex: 1;
+      min-width: 0;
+      color: #e6eef6;
+      word-break: break-word;
+    }
+
+    li.todo-item .text.done {
+      opacity: 0.5;
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    li.todo-item .item-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    li.todo-item .item-actions button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    li.todo-item .item-actions button:hover {
+      color: var(--accent);
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .empty{
+      padding:14px;
+      border-radius:8px;
+      text-align:center;
+      color:var(--muted);
+      background:rgba(255,255,255,0.01);
+    }
+
+    footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:14px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    @media (max-width:480px){
+      .input-row{
+        flex-direction:column;
+        align-items:stretch;
+      }
+      .input-row button{
+        width:100%;
+      }
+    }
+    
+  </style>
+  <script src="script.js" defer></script>
+</head> 
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>قائمة المهام</h1>
+        <p>أضف مهامك وحذف ما تشاء.</p>
+      </div>
+    </header>
+
+    <form class="input-row" autocomplete="off">
+      <input type="text" id="inpAddTask" placeholder="أضف مهمة جديدة..." />
+      <button type="submit" id="submit">+</button>
+    </form>
+
+    <div class="controls">
+      <div>
+        <button id="all">الكل</button>
+      <button id="uncompleted">الغير منجَزة</button>
+      <button id="completed">المنجَزة</button>
+      <button id="DelCompleted">حذف المنجَزة</button>
+      </div>
+
+      <div id="task-count"></div>
+    </div>
+
+    <ul class="todo-list" id="list">
+      <!-- أمثلة مهام جاهزة للتجربة -->
+        <div id="empty-message" class="empty">لا توجد مهام — ابدأ بكتابة مهمة جديدة!</div>
+    </ul>
+    <footer>
+      <div>حفظ محليًا</div>
+    </footer>
+  </div>
+</body>
+</html>
